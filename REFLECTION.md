@@ -29,3 +29,25 @@ The field used is category, which stores the food category, such as "Rice" or "N
 The line of code that reads the data is in services/vendors.js: query(menuRef, where('category', '==', category))
 
 This code gets only the menu items that match the selected category. The useMenuByCategory function uses it through subscribeToMenu, while VendorPage gets the selected category from the URL (?cat=) or localStorage. This makes it easier to display food based on the selected category without filtering all the items in the browser.
+
+# Week 7 reflection
+
+1. One rule explained: the order create rule
+
+allow create: if signedIn()
+ && request.resource.data.studentUid == request.auth.uid
+ && request.resource.data.status == 'Received'
+ && request.resource.data.vendorOwnerUid == vendorOwner(request.resource.data.vendorId);
+
+Any signed-in student may create an order, but only if every line is true. signedIn() means request.auth is not null, so guests are stopped at once. The studentUid in the new order must equal the uid of the person making the request, so nobody can place an order in someone else's name. The status must be 'Received', so an order cannot start as Preparing or Collected. The vendorOwnerUid must equal the ownerUid read from the vendor document with get(), so an order cannot point to the wrong shop owner. Because the lines are joined with &&, one false condition makes Firestore reject the whole write.
+
+2. Who can read and write
+
+users: a user can read their own profile and an admin can read any. A user can create only their own profile, and only as a student. An admin can update any user, while a user can update their own profile only if the role stays the same. Only an admin can delete.
+vendors: anyone can read approved shops. Unapproved shops can be read only by an admin or the owner. A user can create a shop for themselves only with approved set to false. The owner can update their shop but cannot change approved or ownerUid. Admins can write anything and only admins can delete.
+menu: anyone can read the menu. Only an admin or the shop's owner can write.
+orders: the student who placed it, the vendor who owns the shop, and an admin can read it. A student can create an order for themselves. The vendor can update only the status field. The student can change only pickupTime or delete the order, and only while it is Received.
+
+3. Why hiding buttons is not enough
+
+Hiding the vendor buttons only changes what the page looks like. The React code runs in the student's browser, so the student controls it. Anyone can open F12 and call updateDoc on a menu item with their own login, without using any button. What actually stops it is the Firestore Security Rules, which run on Google's servers for every request. The menu rule allows a write only if the user is an admin or the shop's owner, so a student's update is rejected with permission-denied. I tested this in the Rules Playground, and a student update on a menu item was denied.

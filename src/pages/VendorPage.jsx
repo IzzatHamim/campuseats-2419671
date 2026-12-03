@@ -29,7 +29,7 @@ function VendorPage() {
  if (!vendor) return <p className="muted">Vendor not found. <Link to="/">Back to vendors</Link></p>
 
  // Each cart line must know its vendor, so orders can be split per vendor.
- const items = shownMenu.map((item) => ({ ...item, vendorName: vendor.name }))
+ const items = shownMenu.map((item) => ({ ...item, vendorName: vendor.name, vendorOwnerUid: vendor.ownerUid ?? null }))
 
  return (
   <section>
