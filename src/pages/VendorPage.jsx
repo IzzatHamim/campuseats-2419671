@@ -1,4 +1,6 @@
+import { useMemo } from 'react'
 import { Link, useParams, useSearchParams } from 'react-router'
+import { filterByCategory } from '../features.js'
 import { useVendor } from '../hooks/useVendor.js'
 import { useMenuByCategory } from '../hooks/useMenuByCategory.js'
 import { useAuth } from '../hooks/useAuth.js'
@@ -19,6 +21,15 @@ function VendorPage() {
  const selectedCategory = categories.includes(wanted) ? wanted : 'All'
  const shownMenu = useMenuByCategory(id, selectedCategory)
 
+ // Each cart line must know its vendor, so orders can be split per vendor.
+ // useMemo: the same item objects until the menu, category or vendor changes.
+ const items = useMemo(
+  () => filterByCategory(shownMenu, selectedCategory).map((item) => ({
+   ...item, vendorName: vendor?.name, vendorOwnerUid: vendor?.ownerUid ?? null,
+  })),
+  [shownMenu, selectedCategory, vendor],
+ )
+
  function handleSelectCategory(category) {
   if (user) setSavedCategory(category)
   setSearchParams(category === 'All' ? {} : { cat: category })
@@ -27,9 +38,6 @@ function VendorPage() {
  if (loading) return <Loading />
  if (error) return <ErrorMessage message={error} onRetry={() => window.location.reload()} />
  if (!vendor) return <p className="muted">Vendor not found. <Link to="/">Back to vendors</Link></p>
-
- // Each cart line must know its vendor, so orders can be split per vendor.
- const items = shownMenu.map((item) => ({ ...item, vendorName: vendor.name, vendorOwnerUid: vendor.ownerUid ?? null }))
 
  return (
   <section>
