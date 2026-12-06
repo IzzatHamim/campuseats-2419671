@@ -1,3 +1,5 @@
+Live site: https://campuseats-2419671.web.app (confirm this after npm run deploy)
+
 # React + Vite
 
 This template provides a minimal setup to get React working in Vite with HMR and some ESLint rules.

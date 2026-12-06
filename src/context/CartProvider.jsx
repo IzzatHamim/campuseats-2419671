@@ -1,11 +1,12 @@
+import { useCallback, useMemo } from 'react'
 import { CartContext } from './cart-context.js'
 import { useLocalStorage } from '../hooks/useLocalStorage.js'
 
 function CartProvider({ children }) {
  const [cart, setCart] = useLocalStorage('campuseats-cart', [])
 
-
- function addToCart(item) {
+ // useCallback: the SAME function every render, so memo(MenuItemCard) can skip work.
+ const addToCart = useCallback((item) => {
   setCart((prev) => {
    const existing = prev.find((line) => line.item.id === item.id)
 
@@ -17,9 +18,9 @@ function CartProvider({ children }) {
 
    return [...prev, { item, qty: 1 }]
   })
- }
+ }, [setCart])
 
- function changeQty(itemId, delta) {
+ const changeQty = useCallback((itemId, delta) => {
   setCart((prev) =>
    prev
     .map((line) =>
@@ -27,25 +28,27 @@ function CartProvider({ children }) {
     )
     .filter((line) => line.qty > 0)
   )
- }
+ }, [setCart])
 
- function removeFromCart(itemId) {
+ const removeFromCart = useCallback((itemId) => {
   setCart((prev) =>
    prev.filter((line) => line.item.id !== itemId)
   )
- }
+ }, [setCart])
 
- const count = cart.reduce((sum, line) => sum + line.qty, 0)
- const total = cart.reduce((sum, line) => sum + line.item.price * line.qty, 0)
-
- function clearCart() {
+ const clearCart = useCallback(() => {
   setCart([])
- }
+ }, [setCart])
+
+ // useMemo: a new value object only when the cart changes.
+ const value = useMemo(() => {
+  const count = cart.reduce((sum, line) => sum + line.qty, 0)
+  const total = cart.reduce((sum, line) => sum + line.item.price * line.qty, 0)
+  return { cart, count, total, addToCart, changeQty, removeFromCart, clearCart }
+ }, [cart, addToCart, changeQty, removeFromCart, clearCart])
 
  return (
-  <CartContext.Provider
-   value={{ cart, count, total, addToCart, changeQty, removeFromCart, clearCart }}
-  >
+  <CartContext.Provider value={value}>
    {children}
   </CartContext.Provider>
  )

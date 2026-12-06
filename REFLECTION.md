@@ -51,3 +51,24 @@ orders: the student who placed it, the vendor who owns the shop, and an admin ca
 3. Why hiding buttons is not enough
 
 Hiding the vendor buttons only changes what the page looks like. The React code runs in the student's browser, so the student controls it. Anyone can open F12 and call updateDoc on a menu item with their own login, without using any button. What actually stops it is the Firestore Security Rules, which run on Google's servers for every request. The menu rule allows a write only if the user is an admin or the shop's owner, so a student's update is rejected with permission-denied. I tested this in the Rules Playground, and a student update on a menu item was denied.
+
+
+# Week 8
+
+1. My tests
+
+I have 11 tests in 4 files, which I run using npm run test:run.
+
+The validateCheckout tests check valid orders, empty required fields and invalid pickup times. The MenuItemCard tests check the item name, price, Add to cart button and sold-out items. The ProtectedRoute tests check that guests are redirected to login while signed-in users can access the page.
+
+For my personal feature, filterByCategory tests check a selected category, "All" and unknown categories.
+
+I also purposely changed the closing time to 23:59, and the pickup time test failed as expected. This shows that my tests can detect errors.
+
+2. Deployment
+
+I ran npm install -g firebase-tools, firebase login, and then npm run deploy, which runs npm run build and firebase deploy. My live URL is https://campuseats-2419671.web.app/. firebase.json has public set to dist and a rewrite that sends every path to /index.html, and it also publishes firestore.rules. THere was no problem.
+
+3. One thing I would change
+
+I would store each user's preferred category in Firestore, in their users/{uid} document, instead of in localStorage under the key ce-category-<uid>. In Week 5 localStorage was the simplest choice and it worked, but it only remembers the choice on one browser. If I log in on my phone, the choice is not there. A user document already exists since Week 7, so the choice could follow the account to every device, and the rules would let only that user read and write it. The cost is one extra read and a rule to allow updating that field, which I now know how to do.
