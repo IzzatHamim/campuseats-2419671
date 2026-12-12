@@ -1,10 +1,12 @@
 import { NavLink, useNavigate } from 'react-router'
 import { useCart } from '../hooks/useCart.js'
 import { useAuth } from '../hooks/useAuth.js'
+import { useInstallPrompt } from '../hooks/useInstallPrompt.js'
 
 function Header() {
 const { count } = useCart()
 const { user, role, logout } = useAuth()
+const { canInstall, install } = useInstallPrompt()
 const navigate = useNavigate()
 
 async function handleLogout() {
@@ -24,6 +26,7 @@ Cart <span className="badge">{count}</span>
 {role === 'vendor' && <NavLink to="/dashboard" className="link">Dashboard</NavLink>}
 {role === 'admin' && <NavLink to="/admin" className="link">Admin</NavLink>}
 {role === 'student' && <NavLink to="/become-vendor" className="link">Sell food</NavLink>}
+{canInstall && <button type="button" className="link" onClick={install}>Install app</button>}
 {user ? (
 <>
 <span className="user-name">Hi, {user.displayName || user.email}{role && role !== 'student' ? ` (${role})` : ''}</span>
